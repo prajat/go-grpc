@@ -1,9 +1,11 @@
-package orders
+package main
 
 import (
 	"log"
 	"net"
 
+	handler "github.com/prajat/go-grpc/services/orders/handler/orders"
+	"github.com/prajat/go-grpc/services/orders/service"
 	"google.golang.org/grpc"
 )
 
@@ -24,6 +26,8 @@ func (s *gRPCServer) Run() error {
 	grpcServer := grpc.NewServer()
 
 	// register our grpc services
+	orderService := service.NewOrderService()
+	handler.NewGrpcOrdersService(grpcServer, orderService)
 
 	log.Println("starting gRPC server on", s.addr)
 

@@ -5,8 +5,7 @@ import (
 
 	"github.com/prajat/go-grpc/services/common/genproto/orders"
 	"github.com/prajat/go-grpc/services/orders/types"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	"google.golang.org/grpc"
 )
 
 type OrdersGrpcHandler struct {
@@ -18,12 +17,30 @@ func NewOrdersGrpcHandler() *OrdersGrpcHandler {
 	return &OrdersGrpcHandler{}
 }
 
-func NewGrpcOrdersService() {
-	gRPCHanlder := &OrdersGrpcHandler{}
+func NewGrpcOrdersService(grpc *grpc.Server, ordersService types.OrderService) {
+	gRPCHanlder := &OrdersGrpcHandler{
+		ordersService: ordersService,
+	}
 
-	// register the orderServicesserver
+	// register the OrderServiceServer
+	orders.RegisterOrderServiceServer(grpc, gRPCHanlder)
 }
 
-func (h *OrdersGrpcHandler) CreateOrder(context.Context, *CreateOrderRequest) (*CreateOrderResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateOrder not implemented")
+func (h *OrdersGrpcHandler) CreateOrder(ctx context.Context, req *orders.CreateOrderRequest) (*orders.CreateOrderResponse, error) {
+	order := &orders.Order{
+		OrderID:    42,
+		CustomerID: 2,
+		ProductID:  1,
+		Quantity:   10,
+	}
+
+	if err := h.ordersService.CreateOrder(ctx, order); err != nil {
+		return nil, err
+	}
+
+	res := &orders.CreateOrderResponse{
+		Status: "success",
+	}
+
+	return res, nil
 }
