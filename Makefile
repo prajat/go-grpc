@@ -1,7 +1,7 @@
 run-orders:
 	@go run services/orders/*.go
 
-run-kicthen:
+run-kitchen:
 	@go run services/kitchen/*.go
 
 gen:

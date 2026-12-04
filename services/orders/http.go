@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 
+	handler "github.com/prajat/go-grpc/services/orders/handler/orders"
 	"github.com/prajat/go-grpc/services/orders/service"
 )
 
@@ -19,6 +20,8 @@ func (s httpServer) Run() error {
 	router := http.NewServeMux()
 
 	orderService := service.NewOrderService()
+	orderHandler := handler.NewHttpOrdersHandler(orderService)
+	orderHandler.RegisterRouter(router)
 
 	log.Println("Starting http server on", s.addr)
 
