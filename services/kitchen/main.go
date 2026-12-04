@@ -17,5 +17,8 @@ func NewGRPCClient(addr string) *grpc.ClientConn {
 }
 
 func main() {
-
+	httpServer := NewHttpServer(":1000")
+	if err := httpServer.Run(); err != nil {
+		log.Fatalf("failed to run kitchen http server: %v", err)
+	}
 }
